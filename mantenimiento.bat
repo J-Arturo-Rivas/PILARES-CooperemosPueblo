@@ -1,19 +1,20 @@
 @echo off
-title Optimización del Sistema y Desfragmentador
+setlocal EnableExtensions
+title Optimización del Sistema + Verificación de Safe Exam Browser
 color 0A
+
+set "SEB_INSTALLED=0"
 
 :: ------------------------------------------------------------
 :: 1. VERIFICACIÓN DE PERMISOS DE ADMINISTRADOR
 :: ------------------------------------------------------------
-:: Este bloque comprueba si el script se está ejecutando con privilegios elevados.
-:: Si no es así, muestra un mensaje y se cierra.
 net session >nul 2>&1
 if %errorLevel% neq 0 (
     echo.
     echo ==========================================================
     echo  ERROR: Este script requiere permisos de Administrador.
-    echo  Por favor, haz clic derecho sobre el archivo .bat y
-    echo  selecciona "Ejecutar como administrador".
+    echo  Haz clic derecho sobre el archivo .bat y selecciona
+    echo  "Ejecutar como administrador".
     echo ==========================================================
     echo.
     pause
@@ -27,46 +28,74 @@ echo ==========================================================
 echo.
 
 :: ------------------------------------------------------------
-:: 2. LIMPIEZA DE ARCHIVOS TEMPORALES
+:: 2. LIMPIEZA
 :: ------------------------------------------------------------
-echo [1/3] Eliminando archivos temporales del usuario...
-:: Borra los archivos de la carpeta Temp del usuario actual.
+echo [1/4] Eliminando archivos temporales del usuario...
 del /q /f /s "%TEMP%\*" >nul 2>&1
 echo       - Archivos temporales de usuario eliminados.
 echo.
 
-echo [2/3] Eliminando archivos temporales de Windows...
-:: Borra los archivos de la carpeta Temp de Windows (requiere admin).
+echo [2/4] Eliminando archivos temporales de Windows...
 del /q /f /s "C:\Windows\Temp\*" >nul 2>&1
 echo       - Archivos temporales de Windows eliminados.
 echo.
 
-:: ------------------------------------------------------------
-:: 3. VACIADO DE LA PAPELERA DE RECICLAJE (OPCIONAL)
-:: ------------------------------------------------------------
-echo [3/3] Vaciando la Papelera de Reciclaje...
-:: El comando "rd" elimina la papelera de reciclaje de la unidad C:.
-:: Se usa /s /q para que sea silencioso y no pida confirmación.
+echo [3/4] Vaciando la Papelera de Reciclaje...
 rd /s /q C:\$Recycle.Bin >nul 2>&1
 echo       - Papelera de Reciclaje vaciada.
 echo.
 
+:: ------------------------------------------------------------
+:: 3. VERIFICACIÓN DE SAFE EXAM BROWSER
+:: ------------------------------------------------------------
+echo [4/4] Verificando si Safe Exam Browser esta instalado...
+echo.
+
+if exist "%ProgramFiles%\SafeExamBrowser\SafeExamBrowser.exe" set "SEB_INSTALLED=1"
+if exist "%ProgramFiles%\SafeExamBrowser\SafeExamBrowser.Client.exe" set "SEB_INSTALLED=1"
+if exist "%ProgramFiles(x86)%\SafeExamBrowser\SafeExamBrowser.exe" set "SEB_INSTALLED=1"
+if exist "%ProgramFiles(x86)%\SafeExamBrowser\SafeExamBrowser.Client.exe" set "SEB_INSTALLED=1"
+
+reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall" /s /f "Safe Exam Browser" /d >nul 2>&1
+if not errorlevel 1 set "SEB_INSTALLED=1"
+
+reg query "HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall" /s /f "Safe Exam Browser" /d >nul 2>&1
+if not errorlevel 1 set "SEB_INSTALLED=1"
+
+reg query "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall" /s /f "Safe Exam Browser" /d >nul 2>&1
+if not errorlevel 1 set "SEB_INSTALLED=1"
+
+if "%SEB_INSTALLED%"=="1" (
+    echo       [OK] Safe Exam Browser ESTA instalado.
+) else (
+    echo       [ADVERTENCIA] Safe Exam Browser NO esta instalado
+    echo       o no se ha podido detectar.
+    echo.
+    echo       Descargalo desde:
+    echo       https://safeexambrowser.org/download_en.html
+)
+echo.
+
 echo ==========================================================
-echo  LIMPIEZA COMPLETADA.
+echo  LIMPIEZA Y VERIFICACION COMPLETADAS.
 echo ==========================================================
 echo.
-echo Abriendo el Desfragmentador de Disco...
-:: Pausa de 2 segundos para que el usuario lea el mensaje.
+echo Abriendo el Desfragmentador / Optimizador de Disco...
 timeout /t 2 /nobreak >nul
 
 :: ------------------------------------------------------------
-:: 4. APERTURA DEL DESFRAGMENTADOR DE DISCO
+:: 4. APERTURA DEL DESFRAGMENTADOR / OPTIMIZADOR DE DISCO
 :: ------------------------------------------------------------
-:: "start" lanza la interfaz gráfica del desfragmentador (dfrgui.exe).
-:: La ruta completa asegura que se encuentre en cualquier sistema.
 start "" "%windir%\system32\dfrgui.exe"
 
-:: El script finaliza aquí. El Desfragmentador quedará abierto
-:: para que el usuario seleccione la unidad y realice la
-:: desfragmentación u optimización manualmente.
+:: ------------------------------------------------------------
+:: 5. ESPERAR A QUE EL USUARIO PRESIONE ENTER
+:: ------------------------------------------------------------
+echo.
+echo ==========================================================
+echo  La ventana permanecera abierta hasta que presiones ENTER.
+echo ==========================================================
+echo.
+set /p "=Presiona ENTER para cerrar esta ventana..." dummy=
+
 exit
