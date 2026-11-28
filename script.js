@@ -4,6 +4,14 @@ document.addEventListener('DOMContentLoaded', function() {
     const navMenu = document.getElementById('nav-menu');
     const navLinks = document.querySelectorAll('.nav-link');
 
+    // 🔥 CORRECCIÓN 1: Forzar que el enlace de SECTE abra en nueva pestaña
+    // Esto asegura que funcione incluso si el renderizador de GitHub borró el atributo target
+    const secteiLinks = document.querySelectorAll('a[href*="evaluacion.sectei.cdmx.gob.mx"]');
+    secteiLinks.forEach(link => {
+        link.setAttribute('target', '_blank');
+        link.setAttribute('rel', 'noopener noreferrer');
+    });
+
     // Toggle del menú móvil
     navToggle.addEventListener('click', function() {
         navMenu.classList.toggle('active');
@@ -37,8 +45,14 @@ document.addEventListener('DOMContentLoaded', function() {
     // Scroll suave para enlaces internos
     navLinks.forEach(link => {
         link.addEventListener('click', function(e) {
-            e.preventDefault();
             const targetId = this.getAttribute('href');
+            
+            // 🔥 CORRECCIÓN 2: Si el enlace es externo (empieza con http), no hacer scroll suave
+            if (targetId.startsWith('http')) {
+                return; // Dejar que el navegador abra el enlace normalmente
+            }
+
+            e.preventDefault(); // Solo prevenir el default si es un enlace interno (#)
             const targetSection = document.querySelector(targetId);
             
             if (targetSection) {
@@ -487,4 +501,3 @@ const additionalStyles = `
 const styleSheet = document.createElement('style');
 styleSheet.textContent = additionalStyles;
 document.head.appendChild(styleSheet);
-
